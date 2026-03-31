@@ -1,0 +1,31 @@
+name: OpenFaaS CI/CD
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Install faas-cli
+        run: curl -sL https://cli.openfaas.com | sudo sh
+
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Set OpenFaaS URL
+        run: echo "OPENFAAS_URL=http://127.0.0.1:8080" >> $GITHUB_ENV
+
+      - name: Terraform Init
+        run: terraform init
+        working-directory: terraform
+
+      - name: Terraform Apply
+        run: terraform apply -auto-approve
+        working-directory: terraform
